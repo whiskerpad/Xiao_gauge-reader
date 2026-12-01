@@ -1,7 +1,38 @@
 # gauge-reader  アナログ圧力計 読み取りプロジェクト
 
+## Overview (English)
+
+Reads an analog pressure gauge (0–1.0 MPa) with a **Seeed Studio XIAO ESP32S3 Sense** camera board. The reading runs on the microcontroller itself.
+
+A dummy gauge (a real dial face with a needle driven by a 28BYJ-48 stepper) moves the needle to known values, so labeled images and accuracy data are collected automatically.
+
+- **Without machine learning**: four black-dot markers on the bezel are used to warp the image to a frontal view, and the needle is found with 20 thin rings around the shaft. No misreads and a mean error of 0.3–0.5 %FS, both from the front and at about 42° oblique.
+- **With machine learning**: a small CNN on a polar-unwrapped image runs on the XIAO. 50 of 50 correct from the front, mean error 0.26 %FS.
+- Also included: reading with iPhone Safari (inference on a PC), a Flask trend-graph server, and a camera re-alignment tool.
+
+| Folder | Contents |
+|---|---|
+| `01_stepper_needle` | Needle driver (Arduino UNO + ULN2003) and Python control |
+| `02_xiao_reader` | XIAO ESP32S3 Sense firmware (PlatformIO) |
+| `03_pc_runner` | Accuracy evaluation from a PC |
+| `04_pi_server` | Flask server with trend graph |
+| `05_ml` | Data collection, training and export of the polar CNN |
+| `06_phone_reader` | Reading with iPhone Safari |
+
+**Dataset / データセット**: 4,700 labeled gauge images (XIAO 3,500 + iPhone 1,200, cropped to the gauge, CC BY 4.0) are in [Releases → dataset-v1](https://github.com/whiskerpad/Xiao_gauge-reader/releases/tag/dataset-v1). 学習に使った画像と正解値（計器部分を切り出し、CC BY 4.0）は Releases の dataset-v1 にあります。
+
+The documentation and code comments are in Japanese.
+
+### Blog posts (in Japanese) / ブログ記事
+
+1. [Reading an analog gauge with an ESP32 chip, without machine learning](https://survivor2026fire.com/2026/11/18/xiao-esp32s3-analog-gauge-reader/) — ESP32チップを使用して機械学習なしでアナログゲージを読む
+2. [Reading an analog pressure gauge with an ESP32 camera (2): machine learning](https://survivor2026fire.com/2026/11/25/xiao-esp32s3-gauge-reader-machine-learning/) — ESP32カメラでアナログ圧力計を読む(2) 機械学習編
+3. [Reading an analog pressure gauge with an ESP32 camera (3): iPhone](https://survivor2026fire.com/2026/11/27/iphone-safari-analog-gauge-reader/) — ESP32カメラでアナログ圧力計を読む(3) iPhone編
+
+---
+
 > 経緯・判断・現状・既知の課題は [docs/DEVLOG.md](docs/DEVLOG.md) を参照(AIへの引き継ぎ用メモあり)
-> 各コードの用途と使い方は [docs/GUIDE.md](docs/GUIDE.md)、カメラを付け直したときの補正は [docs/ALIGNMENT.md](docs/ALIGNMENT.md)
+> 各コードの用途と使い方は [docs/GUIDE.md](docs/GUIDE.md)、カメラを付け直したときの補正は [docs/ALIGNMENT.md](docs/ALIGNMENT.md)、iPhone で読む手順は [docs/IPHONE.md](docs/IPHONE.md)
 
 疑似メーター(実ゲージの文字盤+28BYJ-48駆動の指針)を自動で動かし、
 角度ラベル付き画像を自動収集して、直読み → 各マイコン比較 → 機械学習 まで進める。
